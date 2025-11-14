@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+    <?php
+  session_start();
+  //koneksi ke database
+  include '../../koneksi.php';
+ 
+?>
+
+<?php
+function tgl_indo($tanggal)
+{
+    $bulan = array(
+        1 =>   'Januari',
+        'Februari',
+        'Maret',
+        'April',
+        'Mei',
+        'Juni',
+        'Juli',
+        'Agustus',
+        'September',
+        'Oktober',
+        'November',
+        'Desember'
+    );
+    $pecahkan = explode('-', $tanggal);
+
+    // variabel pecahkan 0 = tanggal
+    // variabel pecahkan 1 = bulan
+    // variabel pecahkan 2 = tahun
+
+    return $pecahkan[2] . ' ' . $bulan[(int) $pecahkan[1]] . ' ' . $pecahkan[0];
+}?>
+
+<?php
+function bulan($tanggal)
+{
+    $bulan = array(
+        1 =>   'JANUARI',
+        'FEBRUARI',
+        'MARET',
+        'APRIL',
+        'MEI',
+        'JUNI',
+        'JULI',
+        'AGUSTUS',
+        'SEPTEMBER',
+        'OKTOBER',
+        'NOVEMBER',
+        'DESEMBER'
+    );
+    $pecahkan = explode('-', $tanggal);
+
+    // variabel pecahkan 0 = tanggal
+    // variabel pecahkan 1 = bulan
+    // variabel pecahkan 2 = tahun
+
+    return $bulan[(int) $pecahkan[1]];
+}?>
+<head>
+<script>window.print()</script>
+    <meta charset="UTF-8">
+    <script>window.print()</script>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    
+    <title>DPPKBPM Kota Banjarmasin</title>
+    <link rel="shortcut icon" href="../../images/logo-bjm.png" />
+    <style>
+    .table1 {
+    font-family: sans-serif;
+    color: #444;
+    border-collapse: collapse;
+    width: 100%;
+    border: 1px solid #000000;
+}
+ 
+.table1 tr th{
+    background: #90EE90;
+    color: 	#000000;
+    font-weight: normal;
+}
+ 
+.table1, th, td {
+    padding: 8px;
+    text-align: center;
+}
+ 
+.table1 tr:hover {
+    background-color: #E0FFFF;
+}
+ 
+.table1 tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+    </style>
+</head>
+<img src="../../images/kop.png" alt=""style="width :100%" />
+<h4><p align="center">LAPORAN REKAP PENDAMPING</p></h4>
+
+<body>
+<table border="1" align="center" class="table1">
+    <tr>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>NIP</th>
+            <th>Nama</th>
+            <th>Bidang</th>
+            <th>Jabatan</th>
+            <th>Telepon</th>
+            <th>Jenis Kelamin</th>
+            <th>Alamat</th>
+
+          </tr>
+        </thead>
+        <tbody>
+          <?php $nomor=1; ?>
+          <?php $ambil=$koneksi->query("SELECT * FROM tb_pendamping, tb_bidang where tb_pendamping.id_bidang = tb_bidang.id_bidang");?>
+          <?php while($pecah = $ambil->fetch_assoc()){ ?>
+          <tr>
+            <td><?php echo $nomor; ?></td>
+            <td><?php echo $pecah['nip']; ?></td>
+            <td><?php echo $pecah['nama_pendamping']; ?></td>
+            <td><?php echo $pecah['nama_bidang']; ?></td>
+            <td><?php echo $pecah['jabatan']; ?></td>
+            <td><?php echo $pecah['telepon']; ?></td>
+            <td><?php echo $pecah['jenis_kelamin']; ?></td>
+            <td><?php echo $pecah['alamat']; ?></td>
+            
+          </tr>
+            <?php $nomor++; ?>
+            <?php } ?>
+        </tbody>
+             
+    </table>
+     <br><br>
+    <table align="right" border="0">
+		<tr>
+		    <td></td>
+		    <td style="font-size: 18px; text-align: left;">Banjarmasin, <?php echo tgl_indo(date('Y-m-d'));?>
+            <br>
+            <?php 
+          $ambil2=$koneksi->query("SELECT * FROM ttd LIMIT 1");?>
+
+          <?php while($pecah2 = $ambil2->fetch_assoc()){ ?>
+            Mengetahui, <?php echo $pecah2['jabatan']; ?>
+                <br>
+                <br>
+                <br>
+                <br>
+            <u><b><?php echo $pecah2['nama']; ?></b></u>
+            <br>
+            NIP. <?php echo $pecah2['nip']; ?>
+            <?php } ?>
+			</td>
+		</tr>
+	</table>
+</body>
+</html>

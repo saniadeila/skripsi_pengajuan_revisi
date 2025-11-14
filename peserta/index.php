@@ -1,0 +1,484 @@
+<?php
+session_start();
+include '../koneksi.php';
+if (!isset($_SESSION['nama'])) {
+  echo "<script>alert('Anda harus login');</script>";
+  echo "<script>location='login.php';</script>";
+  exit();
+}
+
+$ambil = $koneksi->query("SELECT * FROM tb_peserta");
+$num = mysqli_num_rows($ambil);
+
+$id_peserta = $_SESSION['id_peserta'];
+$queryStatus = $koneksi->query("SELECT status_sekarang FROM tb_peserta WHERE id_peserta = '$id_peserta'");
+$dataStatus = $queryStatus->fetch_assoc();
+$status_sekarang = $dataStatus['status_sekarang'];
+?>
+
+
+<?php
+function tgl_indo($tanggal)
+{
+  $bulan = array(
+    1 =>   'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember'
+  );
+  $pecahkan = explode('-', $tanggal);
+
+  // variabel pecahkan 0 = tanggal
+  // variabel pecahkan 1 = bulan
+  // variabel pecahkan 2 = tahun
+
+  return $pecahkan[2] . ' ' . $bulan[(int) $pecahkan[1]] . ' ' . $pecahkan[0];
+} ?>
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="">
+  <meta name="author" content="">
+  <!-- favicon -->
+  <title>DPPKBPM Kota Banjarmasin</title>
+  <link rel="shortcut icon" href="../images/logo-bjm.png" />
+  <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+  <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+  <link href="css/sb-admin-2.min.css" rel="stylesheet">
+  <link href="vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet">
+</head>
+
+<body id="page-top">
+
+  <!-- Page Wrapper -->
+  <div id="wrapper">
+
+    <!-- Sidebar -->
+    <ul style="background-color:rgb(111, 47, 47);;" class="navbar-nav sidebar sidebar-dark accordion" id="accordionSidebar">
+
+      <!-- Sidebar - Brand -->
+      <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.php">
+        <div class="sidebar-brand-icon">
+          <img style="width: 90%;" src="../images/dp.png" alt="Logo">
+        </div>
+        <!-- <div class="sidebar-brand-text mx-3">DPPKBPM Banjarmasin</div> -->
+      </a>
+
+      <!-- Divider -->
+      <!-- <hr class="sidebar-divider my-0" style="color:black;"> -->
+
+      <!-- Nav Item - Dashboard -->
+      <li class="nav-item" style="color:black;">
+        <a class="nav-link" href="index.php"><i class="fas fa-home mr-2" style="color: white;"></i>
+          <span style="color:white;" class="font-weight-bold">Dashboard</span></a>
+      </li>
+
+      <!-- Divider -->
+      <hr class="sidebar-divider my-0" style="color:black;">
+
+
+      <li class="nav-item" style="color:black;">
+        <a class="nav-link" href="index.php?page=ubahprofil&id=<?php echo $_SESSION['id_peserta'] ?>"><i class="fas fa-user mr-2" style="color: white;"></i>
+          <span style="color:white;" class="font-weight-bold">Profil Saya</span></a>
+      </li>
+
+      <hr class="sidebar-divider my-0" style="color:black;">
+
+      <!-- <li class="nav-item" style="color:black;">
+        <a class="nav-link" href="index.php?page=permohonan_magang"><i class="fas fa-calendar-plus mr-2" style="color: white;"></i>
+          <span style="color:white;" class="font-weight-bold">Permohonan Magang</span></a>
+      </li> -->
+
+      <hr class="sidebar-divider my-0" style="color:black;">
+      <li class="nav-item" style="color:black;">
+        <a class="nav-link" href="index.php?page=status_permohonan"><i class="fas fa-folder-open mr-2" style="color: white;"></i>
+          <span style="color:white;" class="font-weight-bold">Status Permohonan</span></a>
+      </li>
+
+
+      <hr class="sidebar-divider my-0" style="color:black;">
+
+      <?php if ($status_sekarang == 'Sedang Magang' || $status_sekarang == 'Magang Selesai') { ?>
+
+        <li class="nav-item" style="color:black;">
+          <a class="nav-link" href="index.php?page=penempatan_magang"><i class="fas fa-calendar-alt mr-2" style="color: white;"></i>
+            <span style="color:white;" class="font-weight-bold">Penempatan Magang</span></a>
+        </li>
+
+        <hr class="sidebar-divider my-0" style="color:black;">
+
+        <li class="nav-item" style="color:black;">
+          <a class="nav-link" href="index.php?page=absensi"><i class="fas fa-calendar mr-2" style="color: white;"></i>
+            <span style="color:white;" class="font-weight-bold">Absensi Magang</span></a>
+        </li>
+
+        <hr class="sidebar-divider my-0" style="color:black;">
+
+        <li class="nav-item" style="color:black;">
+          <a class="nav-link" href="index.php?page=kegiatan_magang"><i class="fas fa-book mr-2" style="color: white;"></i>
+            <span style="color:white;" class="font-weight-bold">Kegiatan Harian</span></a>
+        </li>
+
+        <hr class="sidebar-divider my-0" style="color:black;">
+
+        <li class="nav-item" style="color:black;">
+          <a class="nav-link" href="index.php?page=nilai"><i class="fas fa-certificate mr-2" style="color: white;"></i>
+            <span style="color:white;" class="font-weight-bold">Nilai & Sertifikat</span></a>
+        </li>
+
+        <hr class="sidebar-divider my-0" style="color:black;">
+
+        <li class="nav-item" style="color:black;">
+          <a class="nav-link" href="index.php?page=kritik"><i class="fas fa-certificate mr-2" style="color: white;"></i>
+            <span style="color:white;" class="font-weight-bold">Kritik & Saran</span></a>
+        </li>
+
+        <hr class="sidebar-divider my-0" style="color:black;">
+
+        <li class="nav-item" style="color:black;">
+          <a class="nav-link" href="index.php?page=panik"><i class="fas fa-certificate mr-2" style="color: white;"></i>
+            <span style="color:white;" class="font-weight-bold">Bantuan Emergency</span></a>
+        </li>
+
+        <!-- <li class="nav-item" style="color:black;">
+          <button class="nav-link" onclick="kirimEmergency()">
+            <i class="fas fa-certificate mr-2" style="color: white;"></i>
+            <span style="color:white;" class="font-weight-bold">Bantuan Emergency</span>
+          </button>
+
+        </li> -->
+
+        <hr class="sidebar-divider my-0" style="color:black;">
+
+      <?php } ?>
+
+
+
+      <!-- Divider -->
+      <hr class="sidebar-divider d-none d-md-block">
+
+      <!-- Sidebar Toggler (Sidebar) -->
+      <div class="text-center d-none d-md-inline">
+        <button class="rounded-circle border-0" id="sidebarToggle"></button>
+      </div>
+    </ul>
+    <!-- End of Sidebar -->
+
+    <!-- Content Wrapper -->
+    <div id="content-wrapper" class="d-flex flex-column">
+
+      <!-- Main Content -->
+      <div id="content">
+
+        <!-- Topbar -->
+
+        <nav style="background-color: #ff8383;" class="navbar navbar-expand navbar-light topbar mb-4 static-top shadow">
+
+          <!-- Sidebar Toggle (Topbar) -->
+          <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+            <i class="fa fa-bars"></i>
+          </button>
+
+          <!-- Topbar Navbar -->
+          <ul class="navbar-nav ml-auto">
+
+            <li class="nav-item dropdown no-arrow mx-1">
+    <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <i class="fas fa-bell fa-fw" style="color: black;"></i>
+        <?php
+        // Pastikan session id_peserta sudah diatur
+        if (isset($_SESSION['id_peserta'])) {
+            $id_peserta_login = $_SESSION['id_peserta'];
+            // Mengambil data dari tb_permohonan_magang untuk peserta yang login
+            $ambil_notif = $koneksi->query("SELECT * FROM tb_permohonan_magang WHERE id_peserta = '$id_peserta_login'");
+            $notif = mysqli_num_rows($ambil_notif);
+
+            if ($notif > 0) {
+        ?>
+                <span class="badge badge-primary badge-counter"><?php echo $notif ?></span>
+        <?php
+            }
+        }
+        ?>
+    </a>
+    <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="alertsDropdown">
+        <h6 class="dropdown-header">
+            Pemberitahuan
+        </h6>
+        <?php
+        if (isset($notif) && $notif > 0) {
+            // Jalankan kueri lagi jika diperlukan, atau gunakan $ambil_notif
+            $ambil_notif = $koneksi->query("SELECT * FROM tb_permohonan_magang WHERE id_peserta = '$id_peserta_login'");
+            while ($pecah_notif = $ambil_notif->fetch_assoc()) {
+        ?>
+                <a class="dropdown-item d-flex align-items-center" href="index.php?page=status_permohonan">
+                    <div class="mr-3">
+                        <div class="icon-circle bg-primary">
+                            <i class="fas fa-file-alt text-white"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="small text-gray-500">
+                            <?php echo tgl_indo(date('Y-m-d', strtotime($pecah_notif['tanggal_permohonan']))); ?>
+                        </div>
+                        <span class="font-weight-bold">
+                            Status Permohonan : <?php echo $pecah_notif['status']; ?>
+                        </span>
+                    </div>
+                </a>
+        <?php
+            }
+        } else {
+        ?>
+            <span class="dropdown-item text-center small text-gray-500">Tidak ada notifikasi baru</span>
+        <?php
+        }
+        ?>
+        
+    </div>
+</li>
+
+<div class="topbar-divider d-none d-sm-block"></div>
+
+
+            <!-- Nav Item - User Information -->
+            <li class="nav-item dropdown no-arrow">
+              <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <span style="color:black;" class="mr-2 d-none d-lg-inline font-weight-bold">Hei, <?php echo $_SESSION['nama'] ?> </span>
+                <i style="color:black;" class="fas fa-user"></i>
+              </a>
+              <!-- Dropdown - User Information -->
+              <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item" href="index.php?page=logout">
+                  <i style="color:black;" class="fas fa-sign-out-alt fa-sm fa-fw mr-2"></i>
+                  <span style="color:black;">Logout</span>
+                </a>
+              </div>
+            </li>
+          </ul>
+        </nav>
+        <!-- End of Topbar -->
+
+        <!-- Begin Page Content -->
+        <div class="container-fluid">
+
+          <!-- Page Heading -->
+          <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800"></h1>
+          </div>
+
+          <!-- Content Row -->
+          <div class="row"></div>
+          <section>
+            <div class="content">
+              <div class="block-header">
+                <?php
+                if (isset($_GET['page'])) {
+                  if ($_GET['page'] == "profil") {
+                    include 'profil.php?';
+                  } elseif ($_GET['page'] == "ubahprofil") {
+                    include 'ubahprofil.php';
+                  } elseif ($_GET['page'] == "permohonan_magang") {
+                    include 'permohonan_magang/index.php';
+                  } elseif ($_GET['page'] == "tambah_permohonan_magang") {
+                    include 'permohonan_magang/tambah.php';
+                  } elseif ($_GET['page'] == "detail_permohonan_magang") {
+                    include 'permohonan_magang/detail.php';
+                  } elseif ($_GET['page'] == "ubah_permohonan_magang") {
+                    include 'permohonan_magang/ubah.php';
+                  } elseif ($_GET['page'] == "hapus_permohonan_magang") {
+                    include 'permohonan_magang/hapus.php';
+                  } elseif ($_GET['page'] == "surat_permohonan_magang") {
+                    include 'permohonan_magang/surat_magang.php';
+                  } elseif ($_GET['page'] == "status_permohonan") {
+                    include 'status_permohonan/index.php';
+                  } elseif ($_GET['page'] == "tambah_status_permohonan") {
+                    include 'status_permohonan/tambah.php';
+                  } elseif ($_GET['page'] == "detail_status_permohonan") {
+                    include 'status_permohonan/detail.php';
+                  } elseif ($_GET['page'] == "ubah_status_permohonan") {
+                    include 'status_permohonan/ubah.php';
+                  } elseif ($_GET['page'] == "hapus_status_permohonan") {
+                    include 'status_permohonan/hapus.php';
+                  } elseif ($_GET['page'] == "penempatan_magang") {
+                    include 'penempatan_magang/index.php';
+                  } elseif ($_GET['page'] == "tambah_penempatan_magang") {
+                    include 'penempatan_magang/tambah.php';
+                  } elseif ($_GET['page'] == "detail_penempatan_magang") {
+                    include 'penempatan_magang/detail.php';
+                  } elseif ($_GET['page'] == "ubah_penempatan_magang") {
+                    include 'penempatan_magang/ubah.php';
+                  } elseif ($_GET['page'] == "hapus_penempatan_magang") {
+                    include 'penempatan_magang/hapus.php';
+                    
+                  } elseif ($_GET['page'] == "kegiatan_magang") {
+                    include 'kegiatan_magang/index.php';
+                  } elseif ($_GET['page'] == "tambah_kegiatan_magang") {
+                    include 'kegiatan_magang/tambah.php';
+                  } elseif ($_GET['page'] == "detail_kegiatan_magang") {
+                    include 'kegiatan_magang/detail.php';
+                  } elseif ($_GET['page'] == "ubah_kegiatan_magang") {
+                    include 'kegiatan_magang/ubah.php';
+                  } elseif ($_GET['page'] == "hapus_kegiatan_magang") {
+                    include 'kegiatan_magang/hapus.php';
+                  } elseif ($_GET['page'] == "laporan_kegiatan_siap") {
+                    include 'kegiatan_magang/laporan_siap.php';
+
+                  } elseif ($_GET['page'] == "laporan_kegiatan_user") {
+                    include 'kegiatan_magang/laporan.php';
+
+                  } elseif ($_GET['page'] == "absensi") {
+                    include 'absensi/index.php';
+                  } elseif ($_GET['page'] == "tambah_absensi") {
+                    include 'absensi/tambah.php';
+                  } elseif ($_GET['page'] == "detail_absensi") {
+                    include 'absensi/detail.php';
+                  } elseif ($_GET['page'] == "ubah_absensi") {
+                    include 'absensi/ubah.php';
+                  } elseif ($_GET['page'] == "hapus_absensi") {
+                    include 'absensi/hapus.php';
+                  } elseif ($_GET['page'] == "laporan_absensi_siap") {
+                    include 'absensi/laporan_siap.php';
+
+
+                  } elseif ($_GET['page'] == "nilai") {
+                    include 'nilai/index.php';
+                  } elseif ($_GET['page'] == "tambah_nilai") {
+                    include 'nilai/tambah.php';
+                  } elseif ($_GET['page'] == "detail_nilai") {
+                    include 'nilai/detail.php';
+                  } elseif ($_GET['page'] == "ubah_nilai") {
+                    include 'nilai/ubah.php';
+                  } elseif ($_GET['page'] == "hapus_nilai") {
+                    include 'nilai/hapus.php';
+                  } elseif ($_GET['page'] == "kritik") {
+                    include 'kritik/index.php';
+                  } elseif ($_GET['page'] == "tambah_kritik") {
+                    include 'kritik/tambah.php';
+                  } elseif ($_GET['page'] == "detail_kritik") {
+                    include 'kritik/detail.php';
+                  } elseif ($_GET['page'] == "ubah_kritik") {
+                    include 'kritik/ubah.php';
+                  } elseif ($_GET['page'] == "hapus_kritik") {
+                    include 'kritik/hapus.php';
+                  } elseif ($_GET['page'] == "panik") {
+                    include 'panik/index.php';
+                  } elseif ($_GET['page'] == "tambah_panik") {
+                    include 'panik/tambah.php';
+                  } elseif ($_GET['page'] == "detail_panik") {
+                    include 'panik/detail.php';
+                  } elseif ($_GET['page'] == "ubah_panik") {
+                    include 'panik/ubah.php';
+                  } elseif ($_GET['page'] == "hapus_panik") {
+                    include 'panik/hapus.php';
+                  } elseif ($_GET['page'] == "logout") {
+                    include 'logout.php';
+                  }
+                } else {
+                  include 'dashboard.php';
+                }
+                ?>
+              </div>
+            </div>
+          </section>
+
+          <!-- Footer -->
+          <footer class="sticky-footer bg-white">
+            <div class="container my-auto">
+              <div class="copyright text-center my-auto">
+                <span>Copyright &copy; Sania Deila Puspita - 2110020024
+                </span>
+              </div>
+            </div>
+          </footer>
+          <!-- End of Footer -->
+
+        </div>
+        <!-- End of Content Wrapper -->
+
+      </div>
+      <!-- End of Page Wrapper -->
+
+      <!-- Scroll to Top Button-->
+      <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+      </a>
+
+      <!-- Bootstrap core JavaScript-->
+      <script src="vendor/jquery/jquery.min.js"></script>
+      <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+      <!-- Core plugin JavaScript-->
+      <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+
+      <!-- Custom scripts for all pages-->
+      <script src="js/sb-admin-2.min.js"></script>
+
+      <!-- Page level plugins -->
+      <script src="vendor/chart.js/Chart.min.js"></script>
+
+      <!-- Page level custom scripts -->
+      <script src="js/demo/chart-area-demo.js"></script>
+      <script src="js/demo/chart-pie-demo.js"></script>
+
+
+
+      <!-- Page level plugins -->
+      <script src="vendor/datatables/jquery.dataTables.min.js"></script>
+      <script src="vendor/datatables/dataTables.bootstrap4.min.js"></script>
+
+      <!-- Page level custom scripts -->
+      <script src="js/demo/datatables-demo.js"></script>
+      <script src="js/demo/chart-bar-demo.js"></script>
+
+
+      <script>
+        function kirimEmergency() {
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function(position) {
+              const lat = position.coords.latitude;
+              const lon = position.coords.longitude;
+              const waktu = new Date().toISOString();
+              const id_peserta = <?php echo json_encode($_SESSION['id_peserta'] ?? ''); ?>; // Pastikan sudah login
+
+              fetch("simpan_emergency.php", {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                  },
+                  body: `id_peserta=${id_peserta}&waktu=${waktu}&lat=${lat}&lon=${lon}`
+                })
+                .then(response => response.text())
+                .then(data => {
+                  alert(data);
+                });
+            }, function(error) {
+              alert("Gagal mengambil lokasi: " + error.message);
+            });
+          } else {
+            alert("Geolocation tidak didukung di browser ini.");
+          }
+        }
+      </script>
+
+
+</body>
+<script type="text/javascript" src="ckeditor/ckeditor.js"></script>
+<script src="js/custom-script.js"></script>
+
+</html>
